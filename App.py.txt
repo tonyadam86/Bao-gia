@@ -1,0 +1,43 @@
+import streamlit as st
+import pandas as pd
+
+# 1. CẤU HÌNH DỮ LIỆU (Đã đơn giản hóa từ các file của bạn)
+data = {
+    "Gỗ Sồi (Oak)": {"gia": 27319500, "hao_hut": 0.65},
+    "Gỗ Óc Chó (Walnut)": {"gia": 41329500, "hao_hut": 0.65},
+    "Gỗ Tràm (Acacia)": {"gia": 12000000, "hao_hut": 0.60},
+    "Ván MDF Veneer": {"gia": 480000, "hao_hut": 0.85}
+}
+
+st.set_page_config(page_title="Tính Giá Nội Thất", layout="centered")
+st.title("🍎 Công Cụ Tính Giá Nhanh")
+
+# 2. NHẬP LIỆU ĐƠN GIẢN
+with st.container():
+    loai_go = st.selectbox("Chọn loại gỗ", list(data.keys()))
+    
+    col1, col2 = st.columns(2)
+    with col1:
+        rong = st.number_input("Chiều rộng (mm)", value=900)
+        cao = st.number_input("Chiều cao (mm)", value=850)
+    with col2:
+        sau = st.number_input("Chiều sâu (mm)", value=550)
+        loi_nhuan = st.slider("Lợi nhuận mong muốn (%)", 5, 25, 8)
+
+# 3. TÍNH TOÁN (Logic rút gọn)
+the_tich_tinh = (rong * cao * sau) / 1_000_000_000 # m3
+hao_hut = data[loai_go]["hao_hut"]
+gia_go = data[loai_go]["gia"]
+
+# Công thức: (Gỗ / Hữu dụng) + Phụ kiện (tạm tính 1.2tr) + Nhân công (tạm tính 1.5tr/m3)
+phi_go = (the_tich_tinh / hao_hut) * gia_go
+phi_phu_kien = 1200000 
+phi_nhan_cong = the_tich_tinh * 5000000
+
+tong_chi_phi = phi_go + phi_phu_kien + phi_nhan_cong
+gia_ban = tong_chi_phi / (1 - (loi_nhuan/100))
+
+# 4. KẾT QUẢ
+st.divider()
+st.subheader(f"💰 Giá bán đề xuất: {gia_ban:,.0f} VNĐ")
+st.info(f"Đã bao gồm {loi_nhuan}% lợi nhuận và bù đắp {int((1-hao_hut)*100)}% gỗ hao hụt.")
